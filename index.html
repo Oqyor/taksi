@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taksi</title>
+<style>
+:root{--bg:#fafaf6;--block:#ede8e4;--road:#fff;--line:#d3cec8;--txt:#14161a;--mute:#6f7378;--sheet:#fff;--field:#f3f3f3;--accent:#2fa6b9;--ink:#0f1a4a;--map-lbl:#8b8680;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1c1e;--block:#26282b;--road:#323538;--line:#3b3e42;--txt:#f1f1f1;--mute:#9a9ea3;--sheet:#222426;--field:#2d2f32;--ink:#8ea2ff;--map-lbl:#76797d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1c1e;--block:#26282b;--road:#323538;--line:#3b3e42;--txt:#f1f1f1;--mute:#9a9ea3;--sheet:#222426;--field:#2d2f32;--ink:#8ea2ff;--map-lbl:#76797d;color-scheme:dark}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font:16px/1.35 -apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden}
+svg#map{position:absolute;inset:0;width:100%;height:100%}
+.lbl{font-size:11px;fill:var(--map-lbl)}
+.fab{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:var(--sheet);color:var(--txt);box-shadow:0 2px 10px #0003;font-size:20px}
+#menu{top:16px;left:16px;border-radius:14px}
+#locate{right:16px}
+#sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:22px 22px 0 0;padding:10px 16px 20px;box-shadow:0 -4px 20px #0002;transition:transform .25s}
+.grab{width:44px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.row{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:14px;padding:14px;margin-bottom:10px}
+.row b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{border:0;background:var(--sheet);color:var(--txt);border-radius:12px;padding:10px 12px;font-size:14px}
+input{flex:1;min-width:0;border:0;background:none;font:inherit;font-weight:600;color:var(--txt);outline:0}
+.recent{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--txt);text-align:left;font:inherit;padding:12px 4px}
+.recent small{color:var(--mute);display:block}
+.recent:focus-visible,.go:focus-visible,.chip:focus-visible,.fab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.go{width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;background:var(--ink);color:#fff;margin-top:6px}
+:root[data-theme="dark"] .go,@media (prefers-color-scheme:dark){.go{color:#0b0f26}}
+.price{display:flex;justify-content:space-between;align-items:baseline;padding:4px 4px 10px}
+.price strong{font-size:24px}
+.hide{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{color:#0b0f26}}
+.status{font-weight:700;padding:4px 4px 12px}
+.dline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}
+.plate{border:2px solid #14161a;border-radius:8px;padding:6px 12px;font-weight:800;font-size:22px;letter-spacing:1px;background:#fff;color:#14161a;white-space:nowrap}
+.dline small{color:var(--mute);display:block}
+a.go{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+#cancel{width:100%;margin-top:10px;background:var(--field)}
+</style>
+</head>
+<body>
+<div id="app">
+<svg id="map" viewBox="0 0 390 600" preserveAspectRatio="xMidYMid slice" aria-label="Xarita">
+  <rect width="390" height="600" fill="var(--bg)"/>
+  <g fill="var(--block)">
+    <path d="M10 20h150l20 120H30z"/><path d="M215 10h160v130H225z"/>
+    <path d="M10 190h140l-10 110H20z"/><path d="M215 190h160v100H215z"/>
+    <path d="M10 360h120l10 90H10z"/><path d="M175 350h110v110H175z"/><path d="M330 340h60v120h-60z"/>
+    <path d="M10 520h370v80H10z"/>
+  </g>
+  <g stroke="var(--road)" stroke-width="16" stroke-linecap="square" fill="none">
+    <path d="M190 0v600"/><path d="M0 160L390 150"/><path d="M0 330h390"/><path d="M300 0v600"/><path d="M0 490h390"/>
+  </g>
+  <g stroke="var(--line)" stroke-width="1" fill="none" opacity=".6">
+    <path d="M182 0v600M198 0v600M0 152L390 142M0 168L390 158M0 322h390M0 338h390"/>
+  </g>
+  <text class="lbl" x="196" y="60" transform="rotate(90 196 60)">Xo‘ja ko‘chasi</text>
+  <text class="lbl" x="40" y="156" transform="rotate(-1.4 40 156)">Yangi Orzular ko‘chasi</text>
+  <text class="lbl" x="306" y="60" transform="rotate(90 306 60)">Tojik ko‘chasi</text>
+  <g class="lbl"><text x="60" y="90">107</text><text x="260" y="70">57</text><text x="90" y="250">24</text><text x="270" y="240">40</text><text x="60" y="410">466</text><text x="220" y="410">305</text><text x="340" y="400">594</text></g>
+  <path id="route" class="hide" d="M190 360V330H300V490" stroke="var(--accent)" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/>
+  <g id="dest" class="hide"><circle cx="300" cy="490" r="11" fill="var(--ink)"/><circle cx="300" cy="490" r="4" fill="#fff"/></g>
+  <g id="car" class="hide"><rect x="-14" y="-14" width="28" height="28" rx="8" fill="#f5b800" stroke="#14161a" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15">🚕</text></g>
+  <g id="pin"><circle cx="195" cy="372" r="16" fill="var(--ink)" opacity=".85"/><circle cx="195" cy="372" r="6" fill="#fff"/>
+    <circle cx="195" cy="318" r="20" fill="var(--accent)"/><circle cx="195" cy="318" r="6" fill="#fff"/><path d="M195 338v30" stroke="#5a6770" stroke-width="3"/></g>
+</svg>
+
+<button class="fab" id="menu" aria-label="Menyu">☰</button>
+<button class="fab" id="locate" aria-label="Joylashuvim">➤</button>
+
+<div id="sheet">
+  <div class="grab"></div>
+  <div class="row"><span>🚶</span><b>Yangi Orzular 2-tor ko‘chasi, 305</b><button class="chip" id="landmark">Mo’ljal</button><button class="chip" id="save" aria-label="Saqlash">🔖</button></div>
+  <div class="row"><span>🔍</span><input id="q" placeholder="Qayerga?" autocomplete="off"></div>
+  <div id="list"></div>
+  <div id="order" class="hide">
+    <div class="price"><span id="oname"></span><strong id="oprice"></strong></div>
+    <button class="go" id="call">Taksi chaqirish</button>
+  </div>
+  <div id="drv" class="hide">
+    <div class="status" id="dstat">Haydovchi qidirilmoqda…</div>
+    <div id="dcard" class="hide">
+      <div class="dline"><div class="plate" id="dplate"></div><div style="text-align:right"><b id="dcar"></b><small id="dcolor"></small></div></div>
+      <div class="dline"><div><b id="dname"></b><small id="drate"></small></div><div style="text-align:right"><small>Telefon</small><b id="dphone"></b></div></div>
+      <a class="go" id="dtel" href="#">Haydovchiga qo‘ng‘iroq qilish</a>
+    </div>
+    <button class="chip" id="cancel">Bekor qilish</button>
+  </div>
+</div>
+<div id="driverView" class="hide" style="position:absolute;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:16px">
+ <h2 style="margin:8px 0 14px">Haydovchi</h2>
+ <div class="row"><input id="fName" placeholder="Ismingiz"></div>
+ <div class="row"><input id="fCar" placeholder="Mashina (Chevrolet Cobalt)"></div>
+ <div class="row"><input id="fColor" placeholder="Rangi (Oq rang)"></div>
+ <div class="row"><input id="fPlate" placeholder="Davlat raqami (01 A 777 AA)"></div>
+ <div class="row"><input id="fTel" type="tel" placeholder="Telefon (+998 ...)"></div>
+ <div class="status" id="dmsg">Yangi buyurtmalar</div>
+ <div id="orders"></div>
+ <div id="active" class="hide"><div class="status" id="aInfo"></div><button class="go" id="aArr">Yetib keldim</button><button class="chip" id="aDone" style="width:100%;margin-top:10px">Safarni yakunlash</button></div>
+</div>
+</div>
+<script>
+var places=[
+ {n:"Savdo markazi",a:"Chilonzor tumani, Bunyodkor shoh ko‘chasi, 156A",p:18000,m:"9 daqiqa"},
+ {n:"Chilonzor metro",a:"Chilonzor tumani, Muqimiy ko‘chasi",p:14000,m:"7 daqiqa"},
+ {n:"Markaziy bozor",a:"Yunusobod tumani, Amir Temur shoh ko‘chasi",p:32000,m:"21 daqiqa"},
+ {n:"Aeroport",a:"Sergeli tumani, Aeroport yo‘li",p:55000,m:"28 daqiqa"}
+];
+var q=document.getElementById('q'),list=document.getElementById('list'),order=document.getElementById('order');
+var chosen=null;
+function money(n){return n.toString().replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m'}
+function render(){
+  var t=q.value.trim().toLowerCase();
+  var f=places.filter(function(p){return !t||(p.n+' '+p.a).toLowerCase().indexOf(t)>-1});
+  list.innerHTML='';
+  if(!f.length){list.innerHTML='<p style="color:var(--mute);padding:8px 4px">Manzil topilmadi. Boshqacha yozib ko‘ring.</p>';return}
+  f.forEach(function(p){
+    var b=document.createElement('button');b.className='recent';
+    b.innerHTML='<span>🕘</span><span><b></b><small></small></span>';
+    b.querySelector('b').textContent=p.n;b.querySelector('small').textContent=p.a;
+    b.onclick=function(){pick(p)};list.appendChild(b);
+  });
+}
+function pick(p){
+  chosen=p;q.value=p.n;list.classList.add('hide');order.classList.remove('hide');
+  document.getElementById('oname').textContent='Yo‘lda: '+p.m;
+  document.getElementById('oprice').textContent=money(p.p);
+  document.getElementById('route').classList.remove('hide');document.getElementById('dest').classList.remove('hide');
+  document.getElementById('call').textContent='Taksi chaqirish';
+}
+q.addEventListener('input',function(){chosen=null;list.classList.remove('hide');order.classList.add('hide');
+  document.getElementById('route').classList.add('hide');document.getElementById('dest').classList.add('hide');render()});
+var drivers=[
+ {name:"Bobur Karimov",car:"Chevrolet Cobalt",color:"Oq rang",plate:"01 A 777 AA",tel:"+998 90 123 45 67",rate:"Reyting 4,9"},
+ {name:"Aziz Toshmatov",car:"Chevrolet Gentra",color:"Qora rang",plate:"01 B 214 KA",tel:"+998 93 555 12 34",rate:"Reyting 4,8"},
+ {name:"Jasur Rahimov",car:"Chevrolet Spark",color:"Kumush rang",plate:"01 L 908 DA",tel:"+998 97 700 33 21",rate:"Reyting 4,7"}
+];
+var tick=null,wait=null,$=function(i){return document.getElementById(i)};
+function pathPos(t){var P=[[300,40],[300,330],[190,330],[190,372]],L=[],tot=0,i;
+ for(i=0;i<3;i++){var d=Math.abs(P[i+1][0]-P[i][0])+Math.abs(P[i+1][1]-P[i][1]);L.push(d);tot+=d}
+ var s=t*tot;for(i=0;i<3;i++){if(s<=L[i]||i==2){var k=Math.min(s/L[i],1);return [P[i][0]+(P[i+1][0]-P[i][0])*k,P[i][1]+(P[i+1][1]-P[i][1])*k]}s-=L[i]}}
+function assign(d){
+ d=d||drivers[Math.floor(Math.random()*drivers.length)];
+ $('dplate').textContent=d.plate;$('dcar').textContent=d.car;$('dcolor').textContent=d.color;
+ $('dname').textContent=d.name;$('drate').textContent=d.rate;$('dphone').textContent=d.tel;
+ $('dtel').href='tel:'+d.tel.replace(/\s/g,'');
+ $('dcard').classList.remove('hide');$('car').classList.remove('hide');
+ var t=0;tick=setInterval(function(){
+  t+=0.004;
+  if(t>=1){t=1;clearInterval(tick);$('dstat').textContent='Haydovchi yetib keldi. Chiqishingiz mumkin'}
+  else{$('dstat').textContent='Haydovchi yo‘lda: '+Math.max(1,Math.ceil((1-t)*4))+' daqiqa'}
+  var p=pathPos(t);$('car').setAttribute('transform','translate('+p[0]+' '+p[1]+')');
+ },100);
+}
+$('call').onclick=function(){
+ order.classList.add('hide');$('drv').classList.remove('hide');$('dcard').classList.add('hide');
+ $('dstat').textContent='Haydovchi qidirilmoqda…';q.disabled=true;
+ $('route').classList.add('hide');$('dest').classList.add('hide');
+ if(DB){try{
+  orderRef=DB.collection('orders').doc();shown=false;
+  orderRef.set({status:'searching',from:'Yangi Orzular 2-tor ko‘chasi, 305',to:chosen?chosen.n:'',price:chosen?chosen.p:0,created:Date.now()});
+  unsubO=orderRef.onSnapshot(function(s){var o=s.data();if(o&&o.status==='accepted'&&!shown){shown=true;assign(o.driver)}});
+ }catch(e){DB=null}}
+ if(!DB)wait=setTimeout(assign,2000);
+};
+$('cancel').onclick=function(){
+ clearTimeout(wait);clearInterval(tick);cancelOrder();$('drv').classList.add('hide');$('car').classList.add('hide');
+ q.disabled=false;q.value='';chosen=null;list.classList.remove('hide');render();
+};
+document.getElementById('save').onclick=function(){this.textContent=this.textContent==='🔖'?'✅':'🔖'};
+document.getElementById('landmark').onclick=function(){var v=prompt('Mo’ljalni yozing (masalan, 2-kirish)');if(v)this.textContent=v.slice(0,10)};
+function place(){var s=document.getElementById('sheet').offsetHeight;document.getElementById('locate').style.bottom=(s+16)+'px'}
+var DB=null,orderRef=null,unsubO=null,shown=false,dStarted=false,myOrder=null;
+function cancelOrder(){if(unsubO){unsubO();unsubO=null}if(orderRef){try{orderRef.update({status:'cancelled'})}catch(e){}orderRef=null}shown=false}
+function profile(){return {name:$('fName').value||'Haydovchi',car:$('fCar').value||'Chevrolet Cobalt',color:$('fColor').value||'Oq rang',plate:$('fPlate').value||'01 A 000 AA',tel:$('fTel').value||'+998 90 000 00 00',rate:'Reyting 5,0'}}
+['fName','fCar','fColor','fPlate','fTel'].forEach(function(id){
+ try{var v=localStorage.getItem(id);if(v)$(id).value=v}catch(e){}
+ $(id).addEventListener('input',function(){try{localStorage.setItem(id,this.value)}catch(e){}});
+});
+function renderOrders(docs){
+ var box=$('orders');box.innerHTML='';var now=Date.now(),n=0;
+ docs.forEach(function(s){
+  var o=s.data();if(!o||now-(o.created||0)>600000)return;n++;
+  var c=document.createElement('div');c.className='row';c.style.display='block';
+  var t=document.createElement('div');t.innerHTML='<b></b><small style="display:block;color:var(--mute)"></small>';
+  t.querySelector('b').textContent=(o.to||'Manzil')+' · '+money(o.price||0);
+  t.querySelector('small').textContent='Olish joyi: '+o.from;
+  var b=document.createElement('button');b.className='go';b.textContent='Qabul qilish';
+  b.onclick=function(){myOrder=DB.doc('orders/'+s.id);myOrder.update({status:'accepted',driver:profile()});
+   $('aInfo').textContent='Yo‘lovchi kutmoqda: '+o.from;$('active').classList.remove('hide');$('orders').classList.add('hide');$('dmsg').classList.add('hide')};
+  c.appendChild(t);c.appendChild(b);box.appendChild(c);
+ });
+ if(!n)box.innerHTML='<p style="color:var(--mute);padding:4px">Hozircha buyurtma yo‘q. Yo‘lovchi chaqirsa, shu yerda chiqadi.</p>';
+}
+$('aArr').onclick=function(){if(myOrder)myOrder.update({status:'arrived'});this.textContent='Yo‘lovchiga xabar berildi'};
+$('aDone').onclick=function(){if(myOrder)myOrder.update({status:'done'});myOrder=null;$('active').classList.add('hide');$('orders').classList.remove('hide');$('dmsg').classList.remove('hide');$('aArr').textContent='Yetib keldim'};
+function route(){
+ var h=location.hash==='#haydovchi';$('driverView').classList.toggle('hide',!h);
+ if(!h||dStarted)return;
+ if(!DB){$('dmsg').textContent='Umumiy baza ulanmagan. Havolani Claude hisobingiz orqali oching.';return}
+ dStarted=true;$('dmsg').textContent='Yangi buyurtmalar';
+ DB.collection('orders').where('status','==','searching').onSnapshot(function(s){renderOrders(s.docs)},function(){$('dmsg').textContent='Buyurtmalarni olib bo‘lmadi'});
+}
+window.addEventListener('hashchange',route);
+if(window.claude&&claude.use){claude.use('db').then(function(d){DB=d;route()}).catch(function(){})}
+new ResizeObserver(place).observe(document.getElementById('sheet'));place();render();route();
+</script>
+</body>
+</html>
